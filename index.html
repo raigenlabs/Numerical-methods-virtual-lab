@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Numerical Methods Virtual Lab</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js CDN (MIT license) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <!-- math.js CDN for safe expression evaluation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.3.0/math.min.js"></script>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="lab-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">∑</div>
+        <div class="brand-text">
+          <span class="brand-title">Numerical Methods</span>
+          <span class="brand-sub">Virtual Laboratory</span>
+        </div>
+      </div>
+      <nav class="method-tabs" role="tablist" aria-label="Numerical Methods">
+        <button class="tab-btn active" role="tab" data-method="newton" aria-selected="true">Newton-Raphson</button>
+        <button class="tab-btn" role="tab" data-method="bisection" aria-selected="false">Bisection</button>
+        <button class="tab-btn" role="tab" data-method="gauss" aria-selected="false">Gauss Elimination</button>
+        <button class="tab-btn" role="tab" data-method="integration" aria-selected="false">Integration</button>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN 3-PANEL LAYOUT ===== -->
+  <main class="lab-main" id="labMain">
+
+    <!-- LEFT: Input Panel (28%) -->
+    <aside class="panel panel-input" id="inputPanel">
+      <div class="panel-header">
+        <span class="panel-label">INPUT</span>
+        <span class="panel-method-name" id="methodLabel">Newton-Raphson</span>
+      </div>
+
+      <!-- Newton-Raphson Inputs -->
+      <section class="input-section" id="inputs-newton">
+        <div class="input-group">
+          <label for="nr-func">f(x)</label>
+          <input type="text" id="nr-func" placeholder="e.g. x^3 - x - 2" autocomplete="off" />
+          <span class="hint">Use: x, sin, cos, exp, log, sqrt, ^</span>
+        </div>
+        <div class="input-group">
+          <label for="nr-x0">Initial Guess x₀</label>
+          <input type="number" id="nr-x0" value="1.5" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="nr-tol">Tolerance (ε)</label>
+          <input type="number" id="nr-tol" value="1e-10" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="nr-max">Max Iterations</label>
+          <input type="number" id="nr-max" value="50" min="1" max="500" />
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">Presets:</span>
+          <button class="preset-btn" data-preset="nr1">x³-x-2</button>
+          <button class="preset-btn" data-preset="nr2">cos(x)-x</button>
+          <button class="preset-btn" data-preset="nr3">x²-2</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-solve" id="nr-solve">▶ Solve All</button>
+          <button class="btn-step" id="nr-step">Step ▷</button>
+          <button class="btn-reset" id="nr-reset">↺ Reset</button>
+        </div>
+      </section>
+
+      <!-- Bisection Inputs -->
+      <section class="input-section hidden" id="inputs-bisection">
+        <div class="input-group">
+          <label for="bi-func">f(x)</label>
+          <input type="text" id="bi-func" placeholder="e.g. cos(x) - x" autocomplete="off" />
+          <span class="hint">Use: x, sin, cos, exp, log, sqrt, ^</span>
+        </div>
+        <div class="input-group">
+          <label for="bi-a">Interval a</label>
+          <input type="number" id="bi-a" value="0" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="bi-b">Interval b</label>
+          <input type="number" id="bi-b" value="1" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="bi-tol">Tolerance (ε)</label>
+          <input type="number" id="bi-tol" value="1e-8" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="bi-max">Max Iterations</label>
+          <input type="number" id="bi-max" value="60" min="1" max="200" />
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">Presets:</span>
+          <button class="preset-btn" data-preset="bi1">cos(x)-x</button>
+          <button class="preset-btn" data-preset="bi2">x³-x-2</button>
+          <button class="preset-btn" data-preset="bi3">sin(x)-0.5</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-solve" id="bi-solve">▶ Solve All</button>
+          <button class="btn-step" id="bi-step">Step ▷</button>
+          <button class="btn-reset" id="bi-reset">↺ Reset</button>
+        </div>
+      </section>
+
+      <!-- Gauss Elimination Inputs -->
+      <section class="input-section hidden" id="inputs-gauss">
+        <div class="input-group">
+          <label>System Size</label>
+          <select id="gauss-size">
+            <option value="2">2 × 2</option>
+            <option value="3" selected>3 × 3</option>
+            <option value="4">4 × 4</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Augmented Matrix [A | b]</label>
+          <div id="gauss-matrix-input" class="matrix-grid"></div>
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">Presets:</span>
+          <button class="preset-btn" data-preset="g1">2×2 System</button>
+          <button class="preset-btn" data-preset="g2">3×3 System</button>
+          <button class="preset-btn" data-preset="g3">Ill-conditioned</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-solve" id="gauss-solve">▶ Solve All</button>
+          <button class="btn-step" id="gauss-step">Step ▷</button>
+          <button class="btn-reset" id="gauss-reset">↺ Reset</button>
+        </div>
+      </section>
+
+      <!-- Numerical Integration Inputs -->
+      <section class="input-section hidden" id="inputs-integration">
+        <div class="input-group">
+          <label for="int-func">f(x)</label>
+          <input type="text" id="int-func" placeholder="e.g. x^2" autocomplete="off" />
+          <span class="hint">Use: x, sin, cos, exp, log, sqrt, ^</span>
+        </div>
+        <div class="input-group">
+          <label for="int-a">Lower Bound a</label>
+          <input type="number" id="int-a" value="0" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="int-b">Upper Bound b</label>
+          <input type="number" id="int-b" value="1" step="any" />
+        </div>
+        <div class="input-group">
+          <label for="int-n">Subintervals n</label>
+          <input type="number" id="int-n" value="6" min="2" max="10000" />
+          <span class="hint">Even for Simpson's 1/3; multiple of 3 for Simpson's 3/8</span>
+        </div>
+        <div class="preset-row">
+          <span class="preset-label">Presets:</span>
+          <button class="preset-btn" data-preset="i1">x² [0,1]</button>
+          <button class="preset-btn" data-preset="i2">sin(x) [0,π]</button>
+          <button class="preset-btn" data-preset="i3">e^x [0,1]</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-solve" id="int-solve">▶ Compute</button>
+          <button class="btn-reset" id="int-reset">↺ Reset</button>
+        </div>
+      </section>
+
+      <!-- Error display -->
+      <div class="error-banner hidden" id="inputError" role="alert"></div>
+
+      <!-- Status indicator -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+    </aside>
+
+    <!-- CENTRE: Output Panel (44%) -->
+    <section class="panel panel-output" id="outputPanel">
+      <div class="panel-header">
+        <span class="panel-label">OUTPUT</span>
+        <div class="output-controls">
+          <span class="convergence-badge hidden" id="convergenceBadge"></span>
+          <button class="icon-btn" id="exportCsvBtn" title="Export to CSV" aria-label="Export CSV">⬇ CSV</button>
+          <button class="icon-btn" id="copyBtn" title="Copy to clipboard" aria-label="Copy">⎘ Copy</button>
+        </div>
+      </div>
+
+      <div class="summary-stats hidden" id="summaryStats">
+        <div class="stat"><span class="stat-label">Iterations</span><span class="stat-val" id="statIter">—</span></div>
+        <div class="stat"><span class="stat-label">Final Value</span><span class="stat-val" id="statFinal">—</span></div>
+        <div class="stat"><span class="stat-label">Final Error</span><span class="stat-val" id="statError">—</span></div>
+        <div class="stat"><span class="stat-label">Converged</span><span class="stat-val" id="statConv">—</span></div>
+      </div>
+
+      <div class="table-container" id="tableContainer">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">⎔</div>
+          <p>Enter parameters and click <strong>Solve All</strong> or <strong>Step</strong> to begin.</p>
+        </div>
+        <div class="table-scroll hidden" id="tableScroll">
+          <table class="iteration-table" id="iterationTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Visualisation Panel (28%) -->
+    <aside class="panel panel-viz" id="vizPanel">
+      <div class="panel-header">
+        <span class="panel-label">VISUALISATION</span>
+        <div class="viz-tabs">
+          <button class="viz-tab active" data-viz="convergence">Convergence</button>
+          <button class="viz-tab" data-viz="error">Error</button>
+          <button class="viz-tab" data-viz="summary">Summary</button>
+        </div>
+      </div>
+
+      <!-- Convergence Chart -->
+      <div class="viz-section active" id="viz-convergence">
+        <div class="chart-toolbar">
+          <label class="scale-toggle">
+            <input type="checkbox" id="logScaleToggle" /> Log Scale
+          </label>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="convergenceChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Error Chart -->
+      <div class="viz-section hidden" id="viz-error">
+        <div class="chart-wrap">
+          <canvas id="errorChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="viz-section hidden" id="viz-summary">
+        <div class="summary-card" id="summaryCard">
+          <p class="summary-empty">Run a computation to see the summary.</p>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="state/store.js"></script>
+  <script src="methods/newton.js"></script>
+  <script src="methods/bisection.js"></script>
+  <script src="methods/gauss.js"></script>
+  <script src="methods/integration.js"></script>
+  <script src="ui/chart-renderer.js"></script>
+  <script src="input-manager.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
